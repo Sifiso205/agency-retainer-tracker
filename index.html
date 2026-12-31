@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetainerPulse | Agency Scope Creep & Burn Tracker</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">RP</div>
+        <div>
+          <h1>RetainerPulse <span class="badge-pro">AGENCY</span></h1>
+          <p class="subtitle">Client Retainer Burn &amp; Scope Creep Margin Auditor</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="loadDemoBtn" class="btn btn-secondary" type="button">Load Sample Sprint</button>
+        <button id="copyNoticeBtn" class="btn btn-primary" type="button">Copy Client Notice</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Retainer Contract Configuration -->
+    <section class="card contract-bar">
+      <div class="contract-grid">
+        <div class="form-group">
+          <label for="clientName">Client / Account</label>
+          <input type="text" id="clientName" value="Cape Logistics Portal" />
+        </div>
+        <div class="form-group">
+          <label for="retainerFee">Monthly Retainer (ZAR)</label>
+          <input type="number" id="retainerFee" min="1000" step="1000" value="45000" />
+        </div>
+        <div class="form-group">
+          <label for="contractHours">Contracted Hours / Mo</label>
+          <input type="number" id="contractHours" min="1" step="1" value="50" />
+        </div>
+        <div class="burn-summary-box">
+          <div class="progress-labels">
+            <span id="burnPctLabel">0% Retainer Used</span>
+            <span id="hoursRemainingLabel">50.0 hrs remaining</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="burnProgressBar" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Retainer Profitability">
+      <article class="kpi-card">
+        <span class="kpi-label">Hours Logged vs Cap</span>
+        <strong class="kpi-value" id="kpiHoursLogged">0.0 / 50 hrs</strong>
+        <span class="kpi-sub" id="kpiOverrunSub">0.0 hrs unbilled overrun</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Effective Hourly Rate</span>
+        <strong class="kpi-value" id="kpiEffectiveRate">R 900.00 / hr</strong>
+        <span class="kpi-sub" id="kpiContractRateSub">Target: R 900.00 / hr</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Scope Creep Share</span>
+        <strong class="kpi-value" id="kpiCreepPct">0.0%</strong>
+        <span class="kpi-sub" id="kpiCreepHoursSub">0.0 hrs out-of-scope work</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Margin Health</span>
+        <strong class="kpi-value" id="kpiHealthStatus">Healthy</strong>
+        <span class="kpi-sub" id="kpiHealthSub">Within contracted SLA</span>
+      </article>
+    </section>
+
+    <!-- Workspace -->
+    <section class="workspace-grid">
+      <!-- Log Work Form -->
+      <article class="card">
+        <div class="card-header">
+          <h2>Log Deliverable / Task</h2>
+          <p>Tag tasks as In-Scope or Scope Creep to audit margin erosion.</p>
+        </div>
+
+        <form id="taskForm" class="task-form">
+          <div class="form-group">
+            <label for="taskTitle">Task / Ticket Description</label>
+            <input type="text" id="taskTitle" placeholder="e.g. Emergency dashboard filter tweak" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="taskHours">Hours Spent</label>
+              <input type="number" id="taskHours" min="0.25" max="100" step="0.25" placeholder="e.g. 3.5" required />
+            </div>
+            <div class="form-group">
+              <label for="taskOwner">Team Member</label>
+              <input type="text" id="taskOwner" placeholder="e.g. Sipho (Frontend)" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="scopeType">Scope Classification</label>
+            <select id="scopeType">
+              <option value="in_scope">In-Scope (Contracted Deliverable)</option>
+              <option value="scope_creep">Scope Creep (Unplanned Client Request)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">+ Log Time Entry</button>
+        </form>
+      </article>
+
+      <!-- Time Log Table -->
+      <article class="card">
+        <div class="card-header table-header">
+          <div>
+            <h2>Retainer Time Ledger</h2>
+            <p>Audit in-scope delivery vs. unplanned client requests</p>
+          </div>
+          <div class="table-controls">
+            <select id="filterScope" aria-label="Filter by scope">
+              <option value="all">All Entries</option>
+              <option value="in_scope">In-Scope Only</option>
+              <option value="scope_creep">Scope Creep Only</option>
+            </select>
+            <button id="clearAllBtn" class="btn btn-ghost" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Task &amp; Owner</th>
+                <th>Classification</th>
+                <th>Hours</th>
+                <th>Implied Value</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <p>No hours logged yet. Add a task on the left or tap <strong>Load Sample Sprint</strong>.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>RetainerPulse · Built for Software Consultancies &amp; Digital Agencies to Protect Project Margins.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
